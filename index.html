@@ -92,50 +92,57 @@ const TH=[
 const dsel=document.getElementById("day"),wsel=document.getElementById("wk"),out=document.getElementById("out"),cnt=document.getElementById("cnt"),spl=document.getElementById("spl"),sug=document.getElementById("sug");
 const $=id=>document.getElementById(id);
 const OFF={Monday:0,Tuesday:1,Wednesday:2,Thursday:3,Friday:4,Sunday:6};
-const LIFT={Monday:["Bench or DB press: 4 x 6-8, rest 2 min","Weighted pull-up or lat pulldown: 4 x 6-8, rest 2 min","Standing overhead press: 3 x 8, rest 90 sec","Single-arm row: 3 x 10 each side, rest 60 sec","Chest-supported DB row (incline bench): 3 x 10, rest 90 sec","Farmers carry: 3 x 40m, heavy, rest 90 sec","Wall balls: 4 x 15 @ 9kg, unbroken sets, rest 90 sec","Pallof press: 3 x 10 each side, rest 45 sec"],
-Wednesday:["Squat variation: 3 x 6 @ RPE 7-8, rest 2-3 min","RDL: 3 x 8, rest 2 min","Split squat or step-up: 3 x 8 each leg, rest 90 sec","Single-leg glute bridge, foot on bench: 3 x 10 each leg, rest 60 sec","Leg curl: 2 x 12, rest 60 sec","Calf raise: 3 x 12, rest 45-60 sec","Dead bugs: 3 x 10, rest 45 sec"],
-Friday:["Ski Erg or Row intervals: 5 x 3 min","Wall balls: 4 x 15 @ 9kg","Sled pull: 20m, moderate load"]};
-const SUN=["12-14","12-14","12-14","10","12-14","12-14","12-14","10","14","15","15","10","15","16","16","10","15","16, last 2-3km moderate","16","10","16, last 2-3km moderate","15","14, last 2-3km moderate","12","8",""];
+const LIFT={Monday:["Bench or DB press: 4 x 6-8, rest 2 min","Weighted pull-up or lat pulldown: 4 x 6-8, rest 2 min","Standing overhead press: 3 x 8, rest 90 sec","Single-arm row: 3 x 10 each side, rest 60 sec","Chest-supported DB row (incline bench): 3 x 10, rest 90 sec","Farmers carry: 3 x 40m, heavy, rest 90 sec","Wall balls: 3 x 8-12 @ 12kg, then 1 x 20 @ 9kg unbroken, rest 90 sec","Pallof press: 3 x 10 each side, rest 45 sec"],
+Wednesday:["Squat variation: 3 x 6 @ RPE 7-8, rest 2-3 min","RDL: 3 x 8, rest 2 min","Split squat or step-up: 3 x 8 each leg, rest 90 sec","Single-leg glute bridge, foot on bench: 3 x 10 each leg, rest 60 sec","Leg curl: 2 x 12, rest 60 sec","Calf raise: 3 x 12, rest 45-60 sec","Dead bugs: 3 x 10, rest 45 sec"]};
+const SUN=["12-14","12-14","12-14","10","12-14","12-14","12-14","10"];
+const THU=["","","","","","","","","10-12","14","14","10","14","10","14","10","14","14, last 2-3km moderate","12","10","14, last 2-3km moderate","12","12","10","8",""];
+function dbl(n){const t={9:"First doubles session. Practise I go, you go on all 8 stations at 60-70% effort, running together at 4:50-5:00/km. Focus on handovers and splitting the work. Do not race it.",14:"Solo benchmark in place of the doubles session: full solo sim at full Pro weights, race effort. On track if about 1:10-1:13. First four runs no faster than 4:35.",19:"Full doubles sim, race effort, with your partner. On track for sub-60 if about 1:03 or faster.",22:"Half doubles sim, race effort. Last hard session before the taper.",24:"Taper: short race-pace blocks with your partner, about half the usual volume.",25:"Taper: easy handover rehearsal, about 30 min.",26:"Race week: Nagoya, 16-18 April. No hard sessions."};
+ if(t[n])return t[n];if(DEL.includes(n))return "Deload: easy rotation practice at about 60% of the usual volume.";
+ return n<=16?"Doubles session: I go, you go, race-style rotation at moderate-hard effort. Runs together at 4:30 to 4:15/km as the phase goes on.":"Doubles session: race-style rotation, runs together at 4:15 to 4:00/km as the phase goes on. Work on handovers and weak stations."}
+function kind(n,day){if(day=="Thursday")return n>=9?"long":"sim";if(day=="Sunday")return n>=9?"dbl":"long";if(day=="Tuesday")return "run";if(day=="Friday")return "fri";return "lift"}
 const fmt=d=>d.getDate()+" "+MON[d.getMonth()].slice(0,3);
 const phase=n=>PH.find(p=>n>=p[1]&&n<=p[2])[0];
 const dayDate=(n,day)=>{const d=new Date(START);d.setDate(d.getDate()+7*(n-1)+OFF[day]);return d.getDate()+" "+MON[d.getMonth()]};
 const esc=x=>String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 for(let n=1;n<=26;n++){const d=new Date(START);d.setDate(d.getDate()+7*(n-1));const o=document.createElement("option");o.value=n;o.textContent="Week "+n+" ("+fmt(d)+") "+phase(n);wsel.appendChild(o)}
 const cur=()=>({n:+wsel.value,day:dsel.value});
-const wk=()=>{const{n,day}=cur();const a=day=="Tuesday"?W:day=="Thursday"?TH:[];return a[n-1]||null};
+const wk=()=>{const{n,day}=cur();const a=day=="Tuesday"?W:(day=="Thursday"&&n<9?TH:[]);return a[n-1]||null};
 function sec(s){const m=String(s).trim().match(/^(\d+):(\d{2})$/);return m?+m[1]*60+ +m[2]:null}
 function mmss(x){return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
-function boxes(){const day=dsel.value;let L;
- if(day=="Sunday")L=[["Distance (km)","14"],["Average pace (min:sec per km)","6:20"],["Average heart rate (optional)","135"]];
- else if(LIFT[day])L=LIFT[day].map((x,i)=>[x.split(":")[0],({Friday:["5x3min @ 2:05/500m","4x15 @ 9kg","20m @ 60kg"]}[day]||[])[i]||"60kg 4x8"]);
+function boxes(){const{n,day}=cur();const k=kind(n,day);let L;
+ if(k=="long")L=[["Distance (km)","14"],["Average pace (min:sec per km)","6:20"],["Average heart rate (optional)","135"]];
+ else if(k=="fri")L=n>=9?[["Ski Erg or Row intervals","5x3min @ 1:53"],["Lunges, farmers carry, burpees","3 rounds, 25m @ 30kg"]]:[["Ski Erg or Row intervals","5x3min @ 1:53"],["Wall balls","4x15 @ 9kg"],["Sled pull","20m @ 116kg"]];
+ else if(k=="lift")L=LIFT[day].map(x=>[x.split(":")[0],"60kg 4x8"]);
  else{const c=Math.max(1,Math.min(12,+cnt.value||1));L=[];for(let i=1;i<=c;i++)L.push(["Run "+i,"4:31"])}
  spl.innerHTML="";L.forEach((x,i)=>{const d=document.createElement("div");d.innerHTML='<label for="s'+i+'">'+x[0]+'</label><input class="sp" id="s'+i+'" placeholder="'+x[1]+'">';spl.appendChild(d)})}
-function plan(){const{n,day}=cur();const run=day=="Tuesday"||day=="Thursday";const w=wk();const del=DEL.includes(n)?'<span class="tag d">Deload week</span>':"";
+function plan(){const{n,day}=cur();const k=kind(n,day);const run=k=="run"||k=="sim";const w=wk();const del=DEL.includes(n)?'<span class="tag d">Deload week</span>':"";
  let h='<span class="tag">'+phase(n)+'</span> '+del+"<h2>"+day+" "+dayDate(n,day)+", week "+n+"</h2>";
  const li=a=>"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
  const care='<p class="note">Stop and ease off if you feel pulling at the surgical site or hamstring tightness.</p>';
  if(run&&w){h+='<div class="target">'+w.t+(w.r?" | "+mmss(w.r[0])+"-"+mmss(w.r[1])+"/km":"")+"</div>";
   h+=day=="Tuesday"?li(["15 min easy warm-up with 4 x 15 sec relaxed strides"].concat(w.s,["10 min easy cool-down"])):li(["10 min warm-up"].concat(w.s,["Cool-down"]));h+=care}
  else if(run){const i=n<=8?0:n<=16?1:n<=23?2:n<=25?3:4;h+="<p>"+OUT[day=="Tuesday"?1:2][i]+"</p><p class=\"note\">Full session detail for this week is not built yet. Log your sessions and this week will be set from your results.</p>"}
- else if(day=="Sunday"){h+=n==26?"<p>Race week: no long run. A short easy shake-out is fine if you want one.</p>":'<div class="target">'+SUN[n-1]+" km easy</div>"+li(["Zone 2, by effort or heart rate, not pace","You should be able to speak in full sentences","Hills are fine: let the pace drop on the climbs"])}
- else if(day=="Friday"){h+='<div class="target">Engine + wall balls</div>'+li(["Warm-up: 8-10 min easy bike or row, hip flexor stretches, gentle hamstring floss","Aerobic intervals: 5 x 3 min on Ski Erg or Row (alternate) @ RPE 7-8, 90 sec easy bike or walk between","Wall ball circuit: 4 rounds of 15 wall balls @ 9kg, unbroken, then 20m sled pull at a moderate load, 60 sec between rounds, RPE 7","Core: dead bugs x 10, side plank 30 sec each side, Pallof press x 10 each side","Cool-down: 5 min easy mobility"])+'<p class="note">'+(DEL.includes(n)?"Deload week: 4 x 3 min at RPE 6-7, 2 rounds of wall balls and 1 round of core.":"Progression: extend the intervals to 3.5 then 4 min and add wall ball reps from 15 to 20, keeping effort at RPE 8 or below.")+" If Thursday leaves your legs flat, cut the wall ball circuit to 2 rounds.</p>"+care}
- else{h+='<div class="target">'+(day=="Monday"?"Upper body":"Lower body")+"</div>"+li(LIFT[day])+'<p class="note">'+(DEL.includes(n)?"Deload week: drop one set from each lift and cut the load about 10%.":n>=17?"Race-specific phase: trim to maintenance volume (drop a set from each lift).":"Add 2.5-5% to a lift once every set is done at RPE 7 or below.")+(day=="Wednesday"?" Keep it moderate so Thursday stays fresh. No finisher and no Nordics.":" Stop each set 1-2 reps short of failure.")+"</p>"+care}
+ else if(k=="long"){const km=day=="Sunday"?SUN[n-1]:THU[n-1];h+=km?'<div class="target">'+km+" km easy</div>"+li(["Zone 2, by effort or heart rate, not pace","You should be able to speak in full sentences","Hills are fine: let the pace drop on the climbs"])+(day=="Thursday"&&n==9?'<p class="note">Changeover week: this run comes only 4 days after the deload Sunday run, so keep it to 10-12km.</p>':""):"<p>Race week: no long run. A short easy shake-out is fine if you want one.</p>"}
+ else if(k=="dbl"){h+='<div class="target">Doubles session</div><p>'+dbl(n)+'</p><p class="note">Log your 8 runs, station times and total time.</p>'+care}
+ else if(day=="Friday"){const g=n>=9;h+='<div class="target">Engine + '+(g?"weak stations":"wall balls")+"</div>"+li(["Warm-up: 8-10 min easy bike or row, hip flexor stretches, gentle hamstring floss","Aerobic intervals: 5 x 3 min on Ski Erg or Row (alternate) @ RPE 7-8, 90 sec easy bike or walk between",g?"Weak-station circuit: 3 rounds of 25m sandbag lunges @ 30kg, 50m farmers carry and 10m burpee broad jumps, RPE 6-7, 60-90 sec between rounds":"Wall ball circuit: 4 rounds of 15 wall balls @ 9kg, unbroken, then 20m sled pull at a moderate load, 60 sec between rounds, RPE 7","Core: dead bugs x 10, side plank 30 sec each side, Pallof press x 10 each side","Cool-down: 5 min easy mobility"])+'<p class="note">'+(DEL.includes(n)?"Deload week: 4 x 3 min at RPE 6-7 and "+(g?"2 rounds of the circuit":"2 rounds of wall balls")+", plus 1 round of core.":"Progression: extend the intervals to 3.5 then 4 min"+(g?"":" and add wall ball reps from 15 to 20")+", keeping effort at RPE 8 or below.")+(g?" If Thursday’s run leaves your legs flat, cut the circuit to 2 rounds.":" If Thursday leaves your legs flat, cut the wall ball circuit to 2 rounds.")+"</p>"+care}
+ else{h+='<div class="target">'+(day=="Monday"?"Upper body":"Lower body")+"</div>"+li(LIFT[day])+'<p class="note">'+(DEL.includes(n)?"Deload week: drop one set from each lift and cut the load about 10%.":n>=17?"Race-specific phase: trim to maintenance volume (drop a set from each lift).":"Add 2.5-5% to a lift once every set is done at RPE 7 or below.")+(day=="Wednesday"?" Keep it moderate so Thursday stays fresh. No finisher and no Nordics.":" Stop each set 1-2 reps short of failure. Wall balls: start at 3 x 8 @ 12kg and add a rep each week up to 3 x 12. From week 17 do 2 sets, and drop the 12kg ball in the taper.")+"</p>"+care}
+ if(day=="Tuesday"&&n>=10)h+='<p class="note">After Sunday’s doubles session: start rep 1 at the slow end of the range, and trim to 6 reps if your legs are still sore.</p>';
  out.innerHTML=h;sug.textContent="";
- $("cwrap").style.display=run?"":"none";$("twrap").style.display=$("swrap").style.display=day=="Thursday"?"":"none";
- cnt.value=w?w.n:(day=="Tuesday"?6:8);boxes()}
+ $("cwrap").style.display=run||k=="dbl"?"":"none";$("twrap").style.display=$("swrap").style.display=(k=="sim"||k=="dbl")?"":"none";
+ cnt.value=w?w.n:(k=="run"?6:8);boxes()}
 function logs(){try{return JSON.parse(localStorage.getItem("hxlog")||"[]")}catch(e){return[]}}
 function put(a){try{localStorage.setItem("hxlog",JSON.stringify(a))}catch(e){}}
 function resOf(l){return l.res||(l.sp.join(", ")+" | avg "+l.avg+" | fade "+l.fade+"s"+(l.t?" | total "+l.t:"")+(l.st?" | stations "+l.st:""))}
 function draw(){const a=logs();$("log").innerHTML=a.length?"<tr><th>Wk</th><th>Day</th><th>Result</th><th>RPE</th><th>Notes</th></tr>"+a.map(l=>"<tr><td>"+l.n+"</td><td>"+l.day.slice(0,3)+"</td><td>"+esc(resOf(l))+"</td><td>"+l.e+"</td><td>"+esc(l.nt||"")+"</td></tr>").join(""):""}
-$("save").onclick=()=>{const{n,day}=cur();const e=+$("rpe").value;const P=[...spl.children].map(d=>[d.querySelector("label").textContent,d.querySelector("input").value.trim()]);
+$("save").onclick=()=>{const{n,day}=cur();const k=kind(n,day);const e=+$("rpe").value;const P=[...spl.children].map(d=>[d.querySelector("label").textContent,d.querySelector("input").value.trim()]);
  let res,m;
- if(day=="Sunday"){const km=parseFloat(P[0][1]),s=sec(P[1][1]);if(!km||s===null||!e){sug.textContent="Enter the distance, the pace as min:sec and an effort from 1 to 10.";return}
-  res=km+"km @ "+P[1][1]+"/km"+(P[2][1]?" | HR "+P[2][1]:"");m=e>=7?"That was hard for an easy run: slow down next Sunday.":"Good, that’s the right effort for a Sunday run."}
- else if(LIFT[day]){const f=P.filter(x=>x[1]);if(!f.length||!e){sug.textContent="Enter at least one lift (for example 60kg 4x8) and an effort from 1 to 10.";return}
-  res=f.map(x=>x[0]+" "+x[1]).join("; ");m=day=="Friday"?(e<=7?"Good: extend the intervals or add wall ball reps when it feels easy.":"Hold the same volume next time."):e<=7?"If every set felt controlled, add 2.5-5% to the main lifts next time.":"Hold the loads next time."}
+ if(k=="long"){const km=parseFloat(P[0][1]),s=sec(P[1][1]);if(!km||s===null||!e){sug.textContent="Enter the distance, the pace as min:sec and an effort from 1 to 10.";return}
+  res=km+"km @ "+P[1][1]+"/km"+(P[2][1]?" | HR "+P[2][1]:"");m=e>=7?"That was hard for an easy run: slow down next time.":"Good, that’s the right effort for an easy run."}
+ else if(k=="lift"||k=="fri"){const f=P.filter(x=>x[1]);if(!f.length||!e){sug.textContent="Enter at least one exercise (for example 60kg 4x8) and an effort from 1 to 10.";return}
+  res=f.map(x=>x[0]+" "+x[1]).join("; ");m=k=="fri"?(e<=7?"Good: extend the intervals or add volume when it feels easy.":"Hold the same volume next time."):e<=7?"If every set felt controlled, add 2.5-5% to the main lifts next time.":"Hold the loads next time."}
  else{const raw=P.map(x=>x[1]).filter(Boolean),v=raw.map(sec);if(!raw.length||v.includes(null)||!e){sug.textContent="Enter each pace as min:sec (for example 4:31) and an effort from 1 to 10.";return}
-  const avg=Math.round(v.reduce((a,b)=>a+b,0)/v.length),fade=v.length>1?v[v.length-1]-v[0]:0,fs=(fade>0?"+":"")+fade;
-  res=raw.join(", ")+" | avg "+mmss(avg)+" | fade "+fs+"s"+(day=="Thursday"&&$("tot").value?" | total "+$("tot").value:"")+(day=="Thursday"&&$("st").value?" | stations "+$("st").value:"");
+  const avg=Math.round(v.reduce((a,b)=>a+b,0)/v.length),fade=v.length>1?v[v.length-1]-v[0]:0,fs=(fade>0?"+":"")+fade,hs=k!="run";
+  res=raw.join(", ")+" | avg "+mmss(avg)+" | fade "+fs+"s"+(hs&&$("tot").value?" | total "+$("tot").value:"")+(hs&&$("st").value?" | stations "+$("st").value:"");
   const w=wk();m="Average "+mmss(avg)+", fastest "+mmss(Math.min(...v))+", slowest "+mmss(Math.max(...v))+", last vs first "+fs+" sec/km. ";
   if(w&&w.r)m+=avg<w.r[0]&&e<=7?"Faster than target at a manageable effort: tighten next week’s range by about 5 sec/km.":(avg>w.r[1]||e>=9)?"Slower than target or very hard: hold next week’s range, or ease it by about 5 sec/km.":"On target: progress as planned.";
   if(fade>=10)m+=" You faded: start the first runs at the slow end of the range."}
