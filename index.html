@@ -79,13 +79,16 @@ const W=[
 {n:8,t:"8 x 1km",r:[257,267],s:["8 x 1km @ 4:17-4:27/km","75 sec easy jog between reps"]},
 {n:5,t:"5 x 1km (deload)",r:[262,272],s:["5 x 1km @ 4:22-4:32/km","90 sec easy jog between reps"]},
 {n:3,t:"3 x 2km",r:[258,266],s:["3 x 2km @ 4:18-4:26/km","2 min easy jog between reps","Longer reps run a touch slower, so the range is not copied straight from the 1km reps"]},
-{n:6,t:"6 x 1km",r:[252,260],s:["6 x 1km @ 4:12-4:20/km","75 sec easy jog between reps","Shortened because Thursday this week is the first solo benchmark"]}];
+{n:6,t:"6 x 1km",r:[252,260],s:["6 x 1km @ 4:12-4:20/km","75 sec easy jog between reps","Shortened because Thursday this week is the first solo benchmark"]},
+{n:7,t:"7 x 1km",r:[250,256],s:["7 x 1km @ 4:10-4:16/km","Rep 1 no faster than 4:10","75 sec easy jog between reps"]}];
 const TH=[
 {n:4,t:"Weak-station rounds",r:[280,290],s:["4 rounds, 90 sec rest between rounds:","1km run @ 4:40-4:50/km","25 wall balls @ 9kg","25m sandbag lunges @ ~95% Pro weight","20m burpee broad jumps","Totals: 100 wall balls, 100m lunges, 80m burpee broad jumps"]},
 {n:4,t:"Half sim, stations 5-8",r:[275,290],s:["1km run, Row 1000m","1km run, Farmers Carry 200m","1km run, Sandbag Lunges 100m @ ~95% Pro weight","1km run, Wall Balls 100 reps","Runs @ 4:35-4:50/km"]},
 {n:5,t:"Half sim, stations 1-4",r:[275,285],s:["1km run, Ski Erg 1000m","1km run, Sled Push 50m @ Pro weight","1km run, Sled Pull 50m @ Pro weight","1km run, Burpee Broad Jumps 80m, 1km run","Runs @ 4:35-4:45/km, no faster than 4:35. Sleds and burpees are heart-rate heavy, so protect them with the runs.","Log your sled and burpee times"]},
 {n:3,t:"Technique deload",r:null,s:["3 rounds:","800m run @ 4:45-4:55/km (3:48-3:56 for the 800m)","15 wall balls, 15m lunges, 10m burpee broad jumps","About 35 min total"]},
-{n:4,t:"Half sim, stations 5-8",r:[275,285],s:["1km run, Row 1000m","1km run, Farmers Carry 200m","1km run, Sandbag Lunges 100m @ ~95% Pro weight, in 4 x 25m sets","1km run, Wall Balls 100 reps in sets of 20-25","Runs @ 4:35-4:45/km, no faster, and take your usual gel","Press lap at each station start and end, and log the times","Keep Wednesday lower body to 3 sets per lift this week"]}];
+{n:4,t:"Half sim, stations 5-8",r:[275,285],s:["1km run, Row 1000m","1km run, Farmers Carry 200m","1km run, Sandbag Lunges 100m @ ~95% Pro weight, in 4 x 25m sets","1km run, Wall Balls 100 reps in sets of 20-25","Runs @ 4:35-4:45/km, no faster, and take your usual gel","Press lap at each station start and end, and log the times","Keep Wednesday lower body to 3 sets per lift this week"]},
+{n:8,t:"Benchmark: full solo sim",r:[270,280],s:["Full race order at full Pro weights, race effort (RPE 8-9)","1km run, Ski Erg 1000m","1km run, Sled Push 50m","1km run, Sled Pull 50m","1km run, Burpee Broad Jumps 80m","1km run, Row 1000m","1km run, Farmers Carry 200m","1km run, Sandbag Lunges 100m @ 30kg","1km run, Wall Balls 100 reps @ 9kg","Runs @ 4:30-4:40/km, first four runs no faster than 4:30","Press lap at each station start and end; log run splits, station times and total","Usual gel before, and a second around the halfway point as a fuelling rehearsal","Expected total about 1:16-1:20. Stop if you feel pulling at the surgical site"]},
+{n:4,t:"Weak-station stack",r:[280,290],s:["4 rounds, 90 sec rest between rounds:","1km run @ 4:40-4:50/km","Burpee Broad Jumps 20m","Sandbag Lunges 25m @ 30kg","Farmers Carry 50m @ Pro weight","Totals: 80m burpee broad jumps, 100m lunges, 200m farmers carry, which is full race volume on your three biggest gaps","Press lap at each station and log the times; take your usual gel"]}];
 const dsel=document.getElementById("day"),wsel=document.getElementById("wk"),out=document.getElementById("out"),cnt=document.getElementById("cnt"),spl=document.getElementById("spl"),sug=document.getElementById("sug");
 const $=id=>document.getElementById(id);
 const OFF={Monday:0,Tuesday:1,Wednesday:2,Thursday:3,Friday:4,Sunday:6};
@@ -132,11 +135,11 @@ $("save").onclick=()=>{const{n,day}=cur();const e=+$("rpe").value;const P=[...sp
   res=f.map(x=>x[0]+" "+x[1]).join("; ");m=day=="Friday"?(e<=7?"Good: extend the intervals or add wall ball reps when it feels easy.":"Hold the same volume next time."):e<=7?"If every set felt controlled, add 2.5-5% to the main lifts next time.":"Hold the loads next time."}
  else{const raw=P.map(x=>x[1]).filter(Boolean),v=raw.map(sec);if(!raw.length||v.includes(null)||!e){sug.textContent="Enter each pace as min:sec (for example 4:31) and an effort from 1 to 10.";return}
   const avg=Math.round(v.reduce((a,b)=>a+b,0)/v.length),fade=v.length>1?v[v.length-1]-v[0]:0,fs=(fade>0?"+":"")+fade;
-  res=raw.join(", ")+" | avg "+mmss(avg)+" | fade "+fs+"s"+($("tot").value?" | total "+$("tot").value:"")+($("st").value?" | stations "+$("st").value:"");
+  res=raw.join(", ")+" | avg "+mmss(avg)+" | fade "+fs+"s"+(day=="Thursday"&&$("tot").value?" | total "+$("tot").value:"")+(day=="Thursday"&&$("st").value?" | stations "+$("st").value:"");
   const w=wk();m="Average "+mmss(avg)+", fastest "+mmss(Math.min(...v))+", slowest "+mmss(Math.max(...v))+", last vs first "+fs+" sec/km. ";
   if(w&&w.r)m+=avg<w.r[0]&&e<=7?"Faster than target at a manageable effort: tighten next week’s range by about 5 sec/km.":(avg>w.r[1]||e>=9)?"Slower than target or very hard: hold next week’s range, or ease it by about 5 sec/km.":"On target: progress as planned.";
   if(fade>=10)m+=" You faded: start the first runs at the slow end of the range."}
- const a=logs();a.push({n,day,res,e,nt:$("nt").value});put(a);draw();sug.textContent=m};
+ const a=logs();a.push({n,day,res,e,nt:$("nt").value});put(a);draw();[...spl.querySelectorAll("input")].forEach(i=>i.value="");["tot","st","nt","rpe"].forEach(id=>$(id).value="");sug.textContent=m};
 $("copy").onclick=()=>{const t=logs().map(l=>"Wk"+l.n+" "+l.day+": "+resOf(l)+" | RPE "+l.e+(l.nt?" | "+l.nt:"")).join("\n");(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{window.prompt("Copy this log:",t)})};
 $("clr").onclick=()=>{if(confirm("Clear all saved results?")){put([]);draw()}};
 cnt.onchange=boxes;dsel.onchange=wsel.onchange=plan;plan();draw();
